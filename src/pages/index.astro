@@ -1,0 +1,83 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import heroBanner from "../assets/images/hero-banner.png";
+import PostCard from "../components/PostCard.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import MainGridLayout from "../layouts/MainGridLayout.astro";
+import { siteConfig } from "../config";
+import { getSortedPosts } from "../utils/content-utils";
+import { getPostUrlBySlug, url } from "../utils/url-utils";
+
+const latestPosts = (await getSortedPosts()).slice(0, 3);
+
+const featuredProjects = (
+	await getCollection("projects", ({ data }) => {
+		return data.featured && (import.meta.env.PROD ? data.draft !== true : true);
+	})
+).slice(0, 3);
+---
+<MainGridLayout title={siteConfig.title} description={siteConfig.subtitle}>
+    <div class="flex flex-col gap-6">
+        <!-- Hero -->
+        <div class="card-base relative w-full overflow-hidden aspect-[1983/490]">
+            <Image src={heroBanner} alt={`${siteConfig.title} — ${siteConfig.subtitle}`} class="w-full h-full object-cover" />
+        </div>
+
+        <!-- Últimos artículos -->
+        <div class="card-base px-9 py-6 relative w-full">
+            <h2 class="text-2xl font-bold text-90 mb-4">Últimos artículos</h2>
+            {latestPosts.length === 0
+                ? <p class="text-75">Todavía no hay artículos publicados.</p>
+                : latestPosts.map((entry) => (
+                    <PostCard
+                        entry={entry}
+                        title={entry.data.title}
+                        tags={entry.data.tags}
+                        category={entry.data.category}
+                        published={entry.data.published}
+                        updated={entry.data.updated}
+                        url={getPostUrlBySlug(entry.slug)}
+                        image={entry.data.image}
+                        description={entry.data.description}
+                        draft={entry.data.draft}
+                    ></PostCard>
+                ))
+            }
+        </div>
+
+        <!-- Proyectos destacados -->
+        {featuredProjects.length > 0 && (
+            <div class="card-base px-9 py-6 relative w-full">
+                <h2 class="text-2xl font-bold text-90 mb-4">Proyectos destacados</h2>
+                <div class="flex flex-col gap-4">
+                    {featuredProjects.map((project) => (
+                        <ProjectCard
+                            title={project.data.title}
+                            description={project.data.description}
+                            tech={project.data.tech}
+                            status={project.data.status}
+                            url={url(`/proyectos/${project.slug}/`)}
+                        ></ProjectCard>
+                    ))}
+                </div>
+            </div>
+        )}
+
+        <!-- Qué estoy aprendiendo ahora -->
+        <a href={url('/now/')} class="card-base px-9 py-6 relative w-full block group">
+            <h2 class="text-2xl font-bold text-90 mb-2 group-hover:text-[var(--primary)] transition">Qué estoy aprendiendo ahora →</h2>
+            <p class="text-75">Una foto rápida de lo que estoy leyendo, construyendo y aprendiendo en este momento.</p>
+        </a>
+
+        <!-- Newsletter -->
+        <div class="card-base px-9 py-6 relative w-full text-center">
+            <h2 class="text-2xl font-bold text-90 mb-2">Newsletter</h2>
+            <p class="text-75 mb-4">Lo que aprendo, lo que publico y lo que construyo, de vez en cuando en tu correo. (Próximamente)</p>
+            <div class="flex gap-2 justify-center max-w-md mx-auto">
+                <input type="email" disabled placeholder="tu@email.com" class="flex-1 px-4 h-11 rounded-lg bg-[var(--btn-regular-bg)] text-75 cursor-not-allowed" />
+                <button disabled class="btn-regular px-6 h-11 rounded-lg font-bold cursor-not-allowed opacity-60">Suscribirme</button>
+            </div>
+        </div>
+    </div>
+</MainGridLayout>

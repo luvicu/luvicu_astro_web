@@ -1,0 +1,18 @@
+---
+import { Icon } from "astro-icon/components";
+import { url } from "../../utils/url-utils";
+
+interface Props {
+	class?: string;
+	style?: string;
+}
+const className = Astro.props.class;
+const style = Astro.props.style;
+---
+<a href={url('/archive/')} aria-label="Archivo" style={style}
+   class:list={["card-base flex items-center justify-between px-4 h-12 group", className]}>
+    <span class="font-bold text-90 group-hover:text-[var(--primary)] transition relative pl-4
+        before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
+        before:absolute before:left-0 before:top-[3px]">Archivo</span>
+    <Icon name="material-symbols:chevron-right-rounded" class="text-[var(--primary)] text-2xl transition opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0"></Icon>
+</a>

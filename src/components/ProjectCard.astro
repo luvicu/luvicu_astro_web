@@ -1,0 +1,38 @@
+---
+import { Icon } from "astro-icon/components";
+import ButtonTag from "./control/ButtonTag.astro";
+
+interface Props {
+	class?: string;
+	style?: string;
+	title: string;
+	description: string;
+	tech: string[];
+	status: "idea" | "en-construccion" | "activo" | "finalizado";
+	url: string;
+}
+const { title, description, tech, status, url, style } = Astro.props;
+const className = Astro.props.class;
+
+const statusLabel: Record<string, string> = {
+	idea: "Idea",
+	"en-construccion": "En construcción",
+	activo: "Activo",
+	finalizado: "Finalizado",
+};
+---
+<a href={url} class:list={["card-base flex flex-col w-full rounded-[var(--radius-large)] overflow-hidden relative p-6 group", className]} style={style}>
+    <div class="flex items-center justify-between mb-3">
+        <span class="font-bold text-2xl text-90 group-hover:text-[var(--primary)] transition">{title}</span>
+        <Icon name="material-symbols:chevron-right-rounded" class="text-[var(--primary)] text-3xl transition opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0"></Icon>
+    </div>
+    <div class="mb-3">
+        <span class="text-xs font-bold px-2 py-1 rounded-md bg-[var(--btn-regular-bg)] text-[var(--btn-content)]">{statusLabel[status]}</span>
+    </div>
+    <p class="text-75 mb-4 line-clamp-2">{description}</p>
+    {tech.length > 0 && (
+        <div class="flex flex-wrap gap-2 mt-auto">
+            {tech.map((t) => <ButtonTag>{t}</ButtonTag>)}
+        </div>
+    )}
+</a>

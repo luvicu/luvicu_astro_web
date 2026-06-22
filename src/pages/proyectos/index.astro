@@ -1,0 +1,33 @@
+---
+import { getCollection } from "astro:content";
+import ProjectCard from "../../components/ProjectCard.astro";
+import MainGridLayout from "../../layouts/MainGridLayout.astro";
+import { url } from "../../utils/url-utils";
+
+const allProjects = await getCollection("projects", ({ data }) => {
+	return import.meta.env.PROD ? data.draft !== true : true;
+});
+
+const statusOrder = ["activo", "en-construccion", "idea", "finalizado"];
+const sortedProjects = allProjects.sort(
+	(a, b) => statusOrder.indexOf(a.data.status) - statusOrder.indexOf(b.data.status),
+);
+---
+<MainGridLayout title="Proyectos" description="Proyectos personales de Luvicu">
+    <div class="flex flex-col gap-4">
+        {sortedProjects.length === 0 && (
+            <div class="card-base p-6 text-75">
+                Todavía no hay proyectos publicados. Vuelve pronto.
+            </div>
+        )}
+        {sortedProjects.map((project) => (
+            <ProjectCard
+                title={project.data.title}
+                description={project.data.description}
+                tech={project.data.tech}
+                status={project.data.status}
+                url={url(`/proyectos/${project.slug}/`)}
+            ></ProjectCard>
+        ))}
+    </div>
+</MainGridLayout>

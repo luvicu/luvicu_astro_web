@@ -1,0 +1,63 @@
+---
+import { getCollection } from "astro:content";
+import { Icon } from "astro-icon/components";
+import ButtonTag from "../../components/control/ButtonTag.astro";
+import Markdown from "../../components/misc/Markdown.astro";
+import MainGridLayout from "../../layouts/MainGridLayout.astro";
+import { getPostUrlBySlug, url } from "../../utils/url-utils";
+
+export async function getStaticPaths() {
+	const allProjects = await getCollection("projects", ({ data }) => {
+		return import.meta.env.PROD ? data.draft !== true : true;
+	});
+	return allProjects.map((entry) => ({
+		params: { slug: entry.slug },
+		props: { entry },
+	}));
+}
+
+const { entry } = Astro.props;
+const { Content } = await entry.render();
+
+const statusLabel: Record<string, string> = {
+	idea: "Idea",
+	"en-construccion": "En construcción",
+	activo: "Activo",
+	finalizado: "Finalizado",
+};
+---
+<MainGridLayout title={entry.data.title} description={entry.data.description}>
+    <div class="card-base px-9 py-6 relative w-full">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+            <h1 class="text-3xl font-bold text-90">{entry.data.title}</h1>
+            <span class="text-xs font-bold px-2 py-1 rounded-md bg-[var(--btn-regular-bg)] text-[var(--btn-content)]">
+                {statusLabel[entry.data.status]}
+            </span>
+        </div>
+
+        {entry.data.tech.length > 0 && (
+            <div class="flex flex-wrap gap-2 mb-6">
+                {entry.data.tech.map((t: string) => <ButtonTag>{t}</ButtonTag>)}
+            </div>
+        )}
+
+        <Markdown class="mb-6">
+            <Content />
+        </Markdown>
+
+        <div class="flex flex-wrap gap-3">
+            {entry.data.repo && (
+                <a href={entry.data.repo} target="_blank" class="btn-regular px-4 h-10 rounded-lg flex items-center gap-2">
+                    <Icon name="fa6-brands:github" />
+                    Repositorio
+                </a>
+            )}
+            {entry.data.article && (
+                <a href={getPostUrlBySlug(entry.data.article)} class="btn-regular px-4 h-10 rounded-lg flex items-center gap-2">
+                    <Icon name="material-symbols:article-outline" />
+                    Artículo relacionado
+                </a>
+            )}
+        </div>
+    </div>
+</MainGridLayout>
