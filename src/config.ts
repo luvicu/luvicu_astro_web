@@ -7,6 +7,9 @@ import type {
 } from "./types/config";
 import { LinkPreset } from "./types/config";
 
+// Pon esto en `true` solo cuando la web tenga contenido real y quieras que Google la indexe.
+export const allowIndexing = false;
+
 export const siteConfig: SiteConfig = {
 	title: "Luvicu",
 	subtitle: "Ingeniería de software y aprendizaje en público",
